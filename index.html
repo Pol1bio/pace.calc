@@ -666,6 +666,14 @@ function calcSolve() {
   $('#sv-big').textContent = big; $('#sv-sub').textContent = sub;
 }
 sd.forEach(i => i.addEventListener('input', calcSolve));
+// toccando un campo il contenuto si seleziona: scrivendo lo sostituisci, senza cancellare a mano
+document.querySelectorAll('#tab-passo input[type="text"]').forEach(i => {
+  const sel = () => { try { i.select(); i.setSelectionRange(0, i.value.length); } catch (e) {} };
+  i.addEventListener('focus', () => { sel(); setTimeout(sel, 0); });
+  i.addEventListener('mouseup', e => { if (i.dataset.fresh) { e.preventDefault(); delete i.dataset.fresh; } });
+  i.addEventListener('focus', () => { i.dataset.fresh = '1'; });
+  i.addEventListener('blur', () => { delete i.dataset.fresh; });
+});
 document.querySelectorAll('.seg button[data-solve]').forEach(b => b.addEventListener('click', () => {
   solve = b.dataset.solve;
   document.querySelectorAll('.seg button[data-solve]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
