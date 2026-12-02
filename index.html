@@ -21,6 +21,7 @@
   --accent: #0b6e8a;
   --accent-ink: #ffffff;
   --neg: #b4402b;
+  --c-dist: #1f8a5b; --c-time: #b9650f; --c-pace: #0b6e8a; --c-speed: #6b4fc4;
   --display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
   --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
@@ -36,6 +37,7 @@
     --accent: #4cc3e0;
     --accent-ink: #062832;
     --neg: #ff8f78;
+    --c-dist: #5fd39a; --c-time: #f0a15a; --c-pace: #4cc3e0; --c-speed: #a995f0;
     color-scheme: dark;
   }
 }
@@ -49,6 +51,7 @@
   --accent: #4cc3e0;
   --accent-ink: #062832;
   --neg: #ff8f78;
+  --c-dist: #5fd39a; --c-time: #f0a15a; --c-pace: #4cc3e0; --c-speed: #a995f0;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -147,18 +150,44 @@ button { font-family: var(--body); cursor: pointer; }
 .hrow b { font-family: var(--display); font-size: 22px; font-weight: 600; }
 .link { border: 0; background: transparent; color: var(--accent); font-weight: 600; font-size: 14px; padding: 10px 0; border-radius: 8px; }
 
-.tab.pace { height: 100%; min-height: 490px; gap: 8px; padding-bottom: 12px; }
-.pace .card { padding: 10px 12px; gap: 8px; }
-.crow { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 8px; }
-.eq1 { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--muted); }
-.eq1 b { font-family: var(--display); font-size: 24px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-.tcard { flex: 1; min-height: 0; }
-.tg { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(30px, 1fr); column-gap: 18px; }
+.tab.pace { height: 100%; min-height: 440px; gap: 16px; padding-bottom: 12px; }
+.pace .card { padding: 14px; gap: 12px; }
+.crow { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.15fr); gap: 8px; }
+.pace input[type="text"] { height: 60px; font-size: 26px; border-width: 1.5px; box-shadow: inset 0 2px 5px rgba(0,0,0,.10); }
+/* ogni grandezza ha il suo colore: distanza, tempo, passo, velocità */
+[data-q="dist"], [data-g="dist"] { --q: var(--c-dist); }
+[data-q="time"], [data-g="time"] { --q: var(--c-time); }
+[data-q="pace"], [data-g="pace"] { --q: var(--c-pace); }
+[data-q="speed"] { --q: var(--c-speed); }
+.pace [data-q] label, .pace [data-g] label { color: var(--q); }
+.pace .crow > [data-q], .pace .grp { border: 2px solid var(--q); border-radius: 16px; padding: 8px 6px 10px; background: color-mix(in srgb, var(--q) 6%, var(--surface)); }
+.pace .crow > [data-q] input[type="text"], .pace .grp input[type="text"] { height: 54px; padding: 0 2px; }
+.pace [data-q] input[type="text"]:focus-visible, .pace [data-g] input[type="text"]:focus-visible { outline-color: var(--q); }
+.grp { display: flex; gap: 6px; min-width: 0; flex: var(--n, 1) 1 0; }
+.grp[hidden] { display: none; }
+.grp .fld { flex: 1 1 0; }
+.out { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; padding: 12px 12px 12px 14px; border-radius: 12px; border: 0; border-left: 5px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--ink); font: inherit; }
+.out:active { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+.oi { display: flex; align-items: baseline; gap: 5px; min-width: 0; white-space: nowrap; }
+.oi b { font-family: var(--display); font-size: clamp(24px, 7.4vw, 30px); font-weight: 700; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.oi small { font-size: 13px; color: var(--muted); }
+.oh { display: flex; align-items: center; color: var(--accent); }
+.oh svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.solve .result { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border: 0; border-left: 5px solid var(--accent); border-radius: 12px; }
+.solve .result .big { color: var(--accent); }
+.pop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.5); }
+.pop[hidden] { display: none; }
+.pop-card { width: min(100%, 420px); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px 10px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
+.pop-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.pop-h b { font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--accent); }
+.pop .tg { grid-auto-rows: 44px; }
+.tg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(30px, 1fr); column-gap: 18px; }
 .tc { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .tc:nth-last-child(-n+2) { border-bottom: 0; }
 .tc span { font-size: 14px; color: var(--muted); }
 .tc b { font-family: var(--display); font-size: 21px; font-weight: 600; }
-.srow { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.srow { display: flex; gap: 8px; }
 .solve .result { padding: 6px 12px; }
 .solve .result .big { display: block; font-size: 28px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .solve .result .sub { display: block; font-size: 13px; line-height: 18px; min-height: 18px; }
@@ -195,6 +224,10 @@ nav button {
 nav button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 nav button[aria-selected="true"] { background: var(--field); color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .15s, color .15s; } }
+/* iPhone con app installata (iOS 26 e successivi): la finestra è più corta dello schermo e lascia una fascia vuota in basso.
+   La pagina viene allungata fino all'altezza dello schermo (stessa soluzione di Timer Intervalli e Misura Percorso) */
+.iosfix, .iosfix body { height: var(--appH); }
+.iosfix nav { padding-bottom: max(6px, calc(env(safe-area-inset-bottom) - 16px)); }
 </style>
 <meta name="apple-mobile-web-app-title" content="Passo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -203,27 +236,32 @@ nav button[aria-selected="true"] { background: var(--field); color: var(--accent
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
+<div class="pop" id="times-pop" role="dialog" aria-label="Tempi sulle distanze" hidden>
+  <div class="pop-card"><div class="pop-h"><span id="pop-pace"></span><b id="pop-kmh"></b></div><div class="tg" id="pc-table"></div></div>
+</div>
 <main>
   <!-- PASSO -->
   <section id="tab-passo" class="tab pace" aria-label="Passo e velocità">
     <div class="card conv">
       <div class="crow">
-        <div class="fld">
+        <div class="fld" data-q="pace">
           <label for="pc-min">Passo min/km</label>
           <div class="pair">
             <input type="text" id="pc-min" inputmode="numeric" autocomplete="off" placeholder="min" aria-label="Minuti per chilometro">
             <input type="text" id="pc-sec" inputmode="decimal" autocomplete="off" placeholder="sec" aria-label="Secondi per chilometro, anche con decimali">
           </div>
         </div>
-        <div class="fld">
+        <div class="fld" data-q="speed">
           <label for="pc-kmh">km/h</label>
           <input type="text" id="pc-kmh" inputmode="decimal" autocomplete="off" placeholder="km/h">
         </div>
       </div>
-      <div class="eq1" aria-live="polite"><span><b id="eq-mi">—</b> min/mi</span><span><b id="eq-mph">—</b> mph</span></div>
+      <button type="button" class="out" id="out-btn" aria-haspopup="dialog" aria-label="Mostra i tempi sulle distanze">
+        <span class="oi"><b id="eq-mi">—</b><small>min/mi</small></span>
+        <span class="oi"><b id="eq-mph">—</b><small>mph</small></span>
+        <span class="oh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span>
+      </button>
     </div>
-
-    <div class="card tcard"><div class="tg" id="pc-table" aria-live="polite"></div></div>
 
     <div class="card solve">
       <div class="seg" role="radiogroup" aria-label="Cosa vuoi calcolare">
@@ -232,12 +270,16 @@ nav button[aria-selected="true"] { background: var(--field); color: var(--accent
         <button type="button" role="radio" data-solve="distanza" aria-checked="false">Distanza</button>
       </div>
       <div class="srow">
-        <div class="fld" data-g="dist"><label for="sd-km">km</label><input type="text" id="sd-km" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-        <div class="fld" data-g="time"><label for="sd-h">ore</label><input type="text" id="sd-h" inputmode="numeric" autocomplete="off" placeholder="0"></div>
-        <div class="fld" data-g="time"><label for="sd-m">min</label><input type="text" id="sd-m" inputmode="numeric" autocomplete="off" placeholder="0"></div>
-        <div class="fld" data-g="time"><label for="sd-s">sec</label><input type="text" id="sd-s" inputmode="decimal" autocomplete="off" placeholder="0"></div>
-        <div class="fld" data-g="pace"><label for="sp-min">min/km</label><input type="text" id="sp-min" inputmode="numeric" autocomplete="off" placeholder="0"></div>
-        <div class="fld" data-g="pace"><label for="sp-sec">sec</label><input type="text" id="sp-sec" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        <div class="grp" data-g="dist" style="--n:1"><div class="fld"><label for="sd-km">km</label><input type="text" id="sd-km" inputmode="decimal" autocomplete="off" placeholder="0"></div></div>
+        <div class="grp" data-g="time" style="--n:3">
+          <div class="fld"><label for="sd-h">ore</label><input type="text" id="sd-h" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+          <div class="fld"><label for="sd-m">min</label><input type="text" id="sd-m" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+          <div class="fld"><label for="sd-s">sec</label><input type="text" id="sd-s" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        </div>
+        <div class="grp" data-g="pace" style="--n:2">
+          <div class="fld"><label for="sp-min">min/km</label><input type="text" id="sp-min" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+          <div class="fld"><label for="sp-sec">sec</label><input type="text" id="sp-sec" inputmode="decimal" autocomplete="off" placeholder="0"></div>
+        </div>
       </div>
       <div class="result" aria-live="polite">
         <div class="res"><span class="big" id="sv-big">—</span><span class="sub" id="sv-sub"></span></div>
@@ -515,6 +557,21 @@ function applyKey(st, k) {                     // un tasto del tastierino
 
 const $ = s => document.querySelector(s);
 
+// iPhone con app installata: adatta l'altezza allo schermo intero (vedi .iosfix nel CSS)
+function misuraSchermo() {
+  const st = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const root = document.documentElement;
+  if (st && navigator.maxTouchPoints > 0) {
+    const H = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    if (H > innerHeight + 10) { root.classList.add('iosfix'); root.style.setProperty('--appH', H + 'px'); }
+    else root.classList.remove('iosfix');
+  } else root.classList.remove('iosfix');
+}
+misuraSchermo();
+window.addEventListener('resize', misuraSchermo);
+window.addEventListener('orientationchange', () => setTimeout(misuraSchermo, 150));
+window.addEventListener('scroll', () => { if (scrollY || scrollX) scrollTo(0, 0); }, { passive: true });
+
 // ---- Scheda Calcola ----
 const calc = newCalc();
 const PAD = [
@@ -626,6 +683,8 @@ function renderPace() {
   const p = exactPace, v = speedFromPace(p), ok = p > 0;
   $('#eq-mi').textContent = ok ? fmtPace(p * MI) : '—';
   $('#eq-mph').textContent = ok ? fmtDec(v / MI, 2) : '—';
+  $('#pop-pace').textContent = ok ? fmtPace(p, '/km') : '—';
+  $('#pop-kmh').textContent = ok ? fmtDec(v, 2) + ' km/h' : '';
   $('#pc-table').innerHTML = DIST.map(([n, d]) => `<div class="tc"><span>${n}</span><b>${ok ? fmtHms(d * p) : '—'}</b></div>`).join('');
 }
 function fromPace() {
@@ -683,8 +742,14 @@ document.querySelectorAll('.seg button[data-solve]').forEach(b => b.addEventList
 calcSolve();
 
 // Schede: Passo e Calcola. L'indirizzo è #passo o #calcola (anche i vecchi #tempo e #distanza aprono Calcola)
+// elenco dei tempi: si apre toccando il riquadro dei risultati e si chiude toccando l'elenco (o fuori)
+const pop = $('#times-pop');
+$('#out-btn').addEventListener('click', () => { pop.hidden = false; });
+pop.addEventListener('click', () => { pop.hidden = true; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') pop.hidden = true; });
 function view(name) {
   const tab = ['calcola', 'tempo', 'distanza'].includes(name) ? 'calcola' : 'passo';
+  pop.hidden = true;
   $('#tab-passo').hidden = tab !== 'passo';
   $('#tab-calcola').hidden = tab !== 'calcola';
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
