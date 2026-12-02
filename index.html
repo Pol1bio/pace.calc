@@ -176,6 +176,10 @@ button { font-family: var(--body); cursor: pointer; }
 .oh svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .solve .result { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border: 0; border-left: 5px solid var(--accent); border-radius: 12px; }
 .solve .result .big { color: var(--accent); }
+.tab.pace { position: relative; }
+.ver { position: absolute; right: 6px; bottom: 2px; padding: 6px 8px; border: 0; background: none; font-size: 11px; color: var(--muted); opacity: .7; }
+.info { font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.5; white-space: pre-wrap; color: var(--ink); margin: 0 0 10px; }
+.pop .btn { width: 100%; }
 .pop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.5); }
 .pop[hidden] { display: none; }
 .pop-card { width: min(100%, 420px); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px 10px; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
@@ -232,6 +236,9 @@ nav button[aria-selected="true"] { background: var(--field); color: var(--accent
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 </head>
 <body>
+<div class="pop" id="info-pop" role="dialog" aria-label="Misure dello schermo" hidden>
+  <div class="pop-card"><pre class="info" id="info-txt"></pre><button type="button" class="btn primary" id="info-copy">Copia</button></div>
+</div>
 <div class="pop" id="times-pop" role="dialog" aria-label="Tempi sulle distanze" hidden>
   <div class="pop-card"><div class="pop-h"><span id="pop-pace"></span><b id="pop-kmh"></b></div><div class="tg" id="pc-table"></div></div>
 </div>
@@ -281,6 +288,7 @@ nav button[aria-selected="true"] { background: var(--field); color: var(--accent
         <div class="res"><span class="big" id="sv-big">—</span><span class="sub" id="sv-sub"></span></div>
       </div>
     </div>
+    <button type="button" class="ver" id="ver" aria-label="Misure dello schermo">v2.0</button>
   </section>
 
   <!-- CALCOLA -->
@@ -729,6 +737,29 @@ document.addEventListener('pointerdown', e => {
   const f = document.activeElement;
   if (f && f.tagName === 'INPUT' && !e.target.closest('input, label')) f.blur();
 });
+// misure dello schermo: tocca il numero di versione (serve a sistemare la visualizzazione su iPhone)
+const infoPop = $('#info-pop');
+$('#ver').addEventListener('click', () => {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden';
+  document.body.appendChild(probe); const cs = getComputedStyle(probe);
+  const vv = window.visualViewport, r = el => { const b = $(el).getBoundingClientRect(); return Math.round(b.top) + ' → ' + Math.round(b.bottom); };
+  const st = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  $('#info-txt').textContent = ['Misure dello schermo (v2.0)',
+    'schermo: ' + screen.width + ' × ' + screen.height,
+    'finestra: ' + innerWidth + ' × ' + innerHeight,
+    'area visibile: ' + (vv ? Math.round(vv.height) + ' (scostamento ' + Math.round(vv.offsetTop) + ')' : 'n.d.'),
+    'documento: ' + document.documentElement.clientHeight,
+    'margini sicuri: sopra ' + cs.paddingTop + ', sotto ' + cs.paddingBottom,
+    'corpo: ' + r('body'), 'contenuto: ' + r('main'), 'barra: ' + r('nav'),
+    'installata: ' + (st ? 'sì' : 'no')].join('\n');
+  probe.remove(); infoPop.hidden = false;
+});
+infoPop.addEventListener('click', e => { if (!e.target.closest('#info-copy')) infoPop.hidden = true; });
+$('#info-copy').addEventListener('click', () => {
+  const t = $('#info-txt').textContent;
+  try { navigator.clipboard.writeText(t).then(() => { $('#info-copy').textContent = 'Copiato'; }, () => {}); } catch (e) {}
+});
 // elenco dei tempi: si apre toccando il riquadro dei risultati e si chiude toccando l'elenco (o fuori)
 const pop = $('#times-pop');
 $('#out-btn').addEventListener('click', () => { pop.hidden = false; });
@@ -736,7 +767,7 @@ pop.addEventListener('click', () => { pop.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') pop.hidden = true; });
 function view(name) {
   const tab = ['calcola', 'tempo', 'distanza'].includes(name) ? 'calcola' : 'passo';
-  pop.hidden = true;
+  pop.hidden = true; infoPop.hidden = true;
   $('#tab-passo').hidden = tab !== 'passo';
   $('#tab-calcola').hidden = tab !== 'calcola';
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
