@@ -224,10 +224,6 @@ nav button {
 nav button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 nav button[aria-selected="true"] { background: var(--field); color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) { button { transition: background .15s, color .15s; } }
-/* iPhone con app installata (iOS 26 e successivi): la finestra è più corta dello schermo e lascia una fascia vuota in basso.
-   La pagina viene allungata fino all'altezza dello schermo (stessa soluzione di Timer Intervalli e Misura Percorso) */
-.iosfix, .iosfix body { height: var(--appH); }
-.iosfix nav { padding-bottom: max(6px, calc(env(safe-area-inset-bottom) - 16px)); }
 </style>
 <meta name="apple-mobile-web-app-title" content="Passo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -557,20 +553,6 @@ function applyKey(st, k) {                     // un tasto del tastierino
 
 const $ = s => document.querySelector(s);
 
-// iPhone con app installata: adatta l'altezza allo schermo intero (vedi .iosfix nel CSS)
-function misuraSchermo() {
-  const st = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  const root = document.documentElement;
-  if (st && navigator.maxTouchPoints > 0) {
-    const H = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-    if (H > innerHeight + 10) { root.classList.add('iosfix'); root.style.setProperty('--appH', H + 'px'); }
-    else root.classList.remove('iosfix');
-  } else root.classList.remove('iosfix');
-}
-misuraSchermo();
-window.addEventListener('resize', misuraSchermo);
-window.addEventListener('orientationchange', () => setTimeout(misuraSchermo, 150));
-window.addEventListener('scroll', () => { if (scrollY || scrollX) scrollTo(0, 0); }, { passive: true });
 
 // ---- Scheda Calcola ----
 const calc = newCalc();
