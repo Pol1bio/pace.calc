@@ -219,7 +219,7 @@ nav {
   flex: none;
   background: var(--surface); border-top: 1px solid var(--line);
   display: grid; grid-template-columns: repeat(2, 1fr);
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); gap: 6px;
+  padding: 6px 8px max(6px, calc(env(safe-area-inset-bottom) - 16px)); gap: 6px;
 }
 nav button {
   height: 52px; border: 0; border-radius: 12px; background: transparent; color: var(--muted);
@@ -288,7 +288,7 @@ nav button[aria-selected="true"] { background: var(--field); color: var(--accent
         <div class="res"><span class="big" id="sv-big">—</span><span class="sub" id="sv-sub"></span></div>
       </div>
     </div>
-    <button type="button" class="ver" id="ver" aria-label="Misure dello schermo">v2.0</button>
+    <button type="button" class="ver" id="ver" aria-label="Misure dello schermo">v2.1</button>
   </section>
 
   <!-- CALCOLA -->
@@ -745,7 +745,7 @@ $('#ver').addEventListener('click', () => {
   document.body.appendChild(probe); const cs = getComputedStyle(probe);
   const vv = window.visualViewport, r = el => { const b = $(el).getBoundingClientRect(); return Math.round(b.top) + ' → ' + Math.round(b.bottom); };
   const st = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  $('#info-txt').textContent = ['Misure dello schermo (v2.0)',
+  $('#info-txt').textContent = ['Misure dello schermo (v2.1)',
     'schermo: ' + screen.width + ' × ' + screen.height,
     'finestra: ' + innerWidth + ' × ' + innerHeight,
     'area visibile: ' + (vv ? Math.round(vv.height) + ' (scostamento ' + Math.round(vv.offsetTop) + ')' : 'n.d.'),
