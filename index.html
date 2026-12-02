@@ -742,6 +742,11 @@ document.querySelectorAll('.seg button[data-solve]').forEach(b => b.addEventList
 calcSolve();
 
 // Schede: Passo e Calcola. L'indirizzo è #passo o #calcola (anche i vecchi #tempo e #distanza aprono Calcola)
+// toccando fuori da un campo la tastiera si chiude (su iPhone non serve cercare il "Fine" in alto)
+document.addEventListener('pointerdown', e => {
+  const f = document.activeElement;
+  if (f && f.tagName === 'INPUT' && !e.target.closest('input, label')) f.blur();
+});
 // elenco dei tempi: si apre toccando il riquadro dei risultati e si chiude toccando l'elenco (o fuori)
 const pop = $('#times-pop');
 $('#out-btn').addEventListener('click', () => { pop.hidden = false; });
